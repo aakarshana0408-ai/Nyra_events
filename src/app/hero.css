@@ -1,0 +1,54 @@
+/* Homepage hero only: keep the photograph natural and controls in normal flow. */
+.hero.hero-editorial {
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  gap:40px;
+  height:auto;
+  min-height:clamp(700px,calc(100svh - 100px),800px);
+  max-height:none;
+}
+.hero-editorial .hero-photo { object-position:54% 50%; animation:none; }
+.hero-editorial .hero-shade {
+  background:linear-gradient(90deg,rgba(25,30,28,.72) 0%,rgba(25,30,28,.64) 30%,rgba(25,30,28,.48) 47%,rgba(25,30,28,.15) 59%,transparent 70%);
+  pointer-events:none;
+}
+.hero-editorial .hero-content { padding-top:clamp(70px,6vw,105px); padding-bottom:0; }
+.hero-editorial h1 { max-width:min(900px,56vw); }
+.hero-editorial .hero-actions { flex-wrap:wrap; }
+.hero-editorial .hero-footer {
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+  gap:60px;
+  padding-block:0 38px;
+}
+.hero-editorial .hero-scroll { position:static; flex-shrink:0; display:inline-flex; min-height:44px; }
+.hero-editorial .hero-caption { position:static; max-width:320px; text-align:left; font-size:1.2rem; }
+.hero-editorial .caption-line { margin-left:0; }
+.hero-editorial .hero-sample { font-size:.75rem; letter-spacing:.03em; }
+/* Keep the home-page enquiry control in the reserved right-hand gutter. */
+body:has(.hero-editorial) .floating-whatsapp { padding:13px; width:54px; height:54px; }
+body:has(.hero-editorial) .floating-whatsapp > span { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+@media(max-width:1000px) {
+  .hero-editorial .hero-photo { object-position:62% 50%; }
+  .hero-editorial .hero-footer { gap:35px; }
+}
+@media(max-width:760px) {
+  .hero.hero-editorial { min-height:760px; gap:40px; }
+  .hero-editorial .hero-photo { object-position:69% 50%; }
+  .hero-editorial .hero-shade { background:linear-gradient(90deg,rgba(25,30,28,.76),rgba(25,30,28,.59) 47%,rgba(25,30,28,.24) 72%,transparent 93%); }
+  .hero-editorial .hero-content { padding-top:65px; padding-right:65px; }
+  .hero-editorial h1 { max-width:100%; }
+  .hero-editorial .hero-description { max-width:280px; }
+  .hero-editorial .hero-actions { gap:12px; }
+  .hero-editorial .hero-actions > .button { min-width:0; width:fit-content; }
+  .hero-editorial .hero-footer { display:flex; flex-direction:column; align-items:flex-start; gap:24px; padding-bottom:32px; padding-right:75px; }
+  .hero-editorial .hero-caption { max-width:none; font-size:1.15rem; }
+  .hero-editorial .hero-scroll { font-size:.75rem; letter-spacing:.12em; }
+}
+@media(max-width:360px) {
+  .hero-editorial .hero-content { padding-right:40px; }
+  .hero-editorial .hero-photo { object-position:67% 50%; }
+}

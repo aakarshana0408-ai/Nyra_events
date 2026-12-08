@@ -10,17 +10,18 @@ import { eventCategories } from "@/content/event-categories";
 import { projects } from "@/content/portfolio";
 import { site } from "@/content/site";
 import { pageMetadata } from "@/lib/metadata";
+import heroImage from "../../public/images/hero-luxury-event.webp";
+import "./hero.css";
 
 export const metadata = pageMetadata("Beautifully designed. Thoughtfully managed.", site.description, "/");
 
 export default function Home() {
   return <>
-    <section className="hero" aria-labelledby="hero-title">
-      <Image src="/images/wedding.jpg" alt="An Indian wedding ceremony beneath a floral mandap, with brass details and warm candlelight" fill priority sizes="100vw" quality={85} className="hero-photo" />
-      <div className="hero-shade" />
+    <section className="hero hero-editorial" aria-labelledby="hero-title">
+      <Image src={heroImage} alt="Ivory flowers and a refined reception table beside sunlit stone arches, an original generated event concept" fill preload fetchPriority="high" sizes="100vw" quality={85} placeholder="blur" className="hero-photo" />
+      <div className="hero-shade" aria-hidden="true" />
       <div className="hero-content container"><p className="eyebrow hero-eyebrow"><span />For the moments that become memories</p><h1 id="hero-title">Beautifully designed.<br /><em>Thoughtfully<br className="desktop-break" /> managed.</em></h1><p className="hero-description">Your story. Your celebration. Every detail,<br className="desktop-break" /> brought together with care.</p><div className="hero-actions"><Link href="/curate-your-event" className="button button-ivory">Plan Your Event</Link><Link href="/portfolio" className="button button-glass">Explore Our Work</Link></div></div>
-      <div className="hero-caption"><span className="caption-line" />A celebration rooted in tradition<span className="hero-sample">Sample concept · Reference photography</span></div>
-      <a href="#welcome" className="hero-scroll">Discover our approach<span aria-hidden="true" className="scroll-line" /></a>
+      <div className="hero-footer container"><a href="#welcome" className="hero-scroll">Discover our approach<span aria-hidden="true" className="scroll-line" /></a><div className="hero-caption"><span className="caption-line" />Ivory, beautifully considered.<span className="hero-sample">Concept inspiration · Generated imagery</span></div></div>
     </section>
     <div className="occasion-strip" aria-label="Occasions we plan">{eventCategories.map(category => <Link href={`/events/${category.id}`} key={category.id}>{category.title}</Link>)}</div>
     <section id="welcome" className="welcome-section container section-space"><p className="eyebrow">Welcome to NYRA EVENT MANAGEMENT CENTER</p><h2>Some days deserve<br /><em>more than ordinary.</em></h2><div className="welcome-copy"><p>A wedding filled with meaning. A gathering that brings people closer. A milestone you’ll always remember.</p><p>We bring thoughtful planning and considered design to your occasion, so every detail feels connected — and every moment feels like you.</p><Link href="/about" className="text-link">The thought behind the celebration</Link></div><Flower className="welcome-flower" /></section>

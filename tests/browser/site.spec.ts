@@ -31,8 +31,15 @@ test("all public routes load, images render, and layouts fit the viewport", asyn
       await page.setViewportSize({ width, height: 800 });
       await page.goto("/");
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), `Home fits ${width}px`).toBe(true);
+      const actions = await page.locator(".hero-actions").boundingBox();
+      const discovery = await page.locator(".hero-scroll").boundingBox();
+      expect(actions!.y + actions!.height + 20, `Hero actions clear discovery at ${width}px`).toBeLessThan(discovery!.y);
+      const whatsapp = await page.locator(".floating-whatsapp").boundingBox();
+      for (const link of await page.locator(".hero-actions a, .hero-scroll, .hero-caption").all()) {
+        const box = await link.boundingBox();
+        expect(box!.x < whatsapp!.x + whatsapp!.width && box!.x + box!.width > whatsapp!.x && box!.y < whatsapp!.y + whatsapp!.height && box!.y + box!.height > whatsapp!.y, `WhatsApp clears hero controls at ${width}px`).toBe(false);
+      }
       if (width < 760) {
-        const actions = await page.locator(".hero-actions").boundingBox();
         const caption = await page.locator(".hero-caption").boundingBox();
         expect(actions!.y + actions!.height + 10, `Hero actions clear caption at ${width}px`).toBeLessThan(caption!.y);
       }

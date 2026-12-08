@@ -1,5 +1,13 @@
 # Reference photography
 
+## Homepage hero
+
+`hero-luxury-event.webp` is an original image created with the built-in OpenAI image generation tool for this project. It depicts a fictional ivory-and-champagne event setup, not an event organised by NYRA EVENT MANAGEMENT CENTER. The homepage visibly labels it **Concept inspiration · Generated imagery**. Generation brief: `hero-luxury-event.prompt.txt`.
+
+The generated source is 1672 × 941 pixels. The website asset is encoded as WebP (approximately 142 KB); Next.js provides responsive image sizes and preloads the hero. The previous `wedding.jpg` remains available and unchanged for its existing uses elsewhere.
+
+## Existing reference photographs
+
 All images are replaceable stock references for labelled sample concepts. They do not represent events produced by NYRA EVENT MANAGEMENT CENTER.
 
 - `wedding.jpg`: AMISH THAKKAR, Unsplash — https://unsplash.com/photos/BEdxXAiRfRM
