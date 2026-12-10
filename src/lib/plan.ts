@@ -1,6 +1,31 @@
 import { z } from "zod";
 import { cateringChoices, decorationThemes, estimateRules, planningServices, sampleVenues, tierNames, type PlanningService } from "../content/planning";
 import { eventStyles } from "../content/event-styles";
+import { decorationCategoryTitle, decorationPreferenceFields, findDecorationDesign, type DecorationDesign } from "../content/decoration";
+
+const decorationPreferencesSchema = z.object({
+  colourScheme: z.string().max(200).default(""), flowerMaterial: z.string().max(200).default(""),
+  floralSelection: z.string().max(200).default(""), seatingStyle: z.string().max(200).default(""),
+  stageDimensions: z.string().max(200).default(""), venueScale: z.string().max(200).default(""),
+});
+export const decorationDesignSelectionSchema = z.object({
+  id: z.string().max(40), number: z.string().max(2), name: z.string().max(150),
+  category: z.string().max(60), image: z.string().max(200),
+  preferences: decorationPreferencesSchema, requirements: z.string().max(1500).default(""),
+}).superRefine((selection, ctx) => {
+  const design = findDecorationDesign(selection.id);
+  if (!design || selection.number !== design.number || selection.name !== design.name || selection.category !== design.category || selection.image !== design.image.src) {
+    ctx.addIssue({ code: "custom", message: "The decoration design must match the original catalogue.", path: ["id"] });
+  }
+});
+export type DecorationDesignSelection = z.infer<typeof decorationDesignSelectionSchema>;
+export function newDecorationDesignSelection(design: DecorationDesign, previous?: DecorationDesignSelection | null): DecorationDesignSelection {
+  return {
+    id: design.id, number: design.number, name: design.name, category: design.category, image: design.image.src,
+    preferences: previous?.preferences || { colourScheme: "", flowerMaterial: "", floralSelection: "", seatingStyle: "", stageDimensions: "", venueScale: "" },
+    requirements: previous?.requirements || "",
+  };
+}
 
 export const selectionSchema = z.object({
   tier: z.enum(tierNames),
@@ -15,6 +40,7 @@ export const planSchema = z.object({
   inspirations: z.array(z.string().max(100)).max(20),
   skipped: z.array(z.string().max(100)).max(11),
   completedSteps: z.array(z.number().int().min(0).max(10)).max(11),
+  decorationDesign: decorationDesignSelectionSchema.nullable().default(null),
 }).superRefine((plan, ctx) => {
   if (Object.keys(plan.selections).length > 11) ctx.addIssue({ code: "custom", message: "Too many services.", path: ["selections"] });
   for (const [id, selection] of Object.entries(plan.selections)) {
@@ -38,7 +64,7 @@ export const planSchema = z.object({
 });
 export type EventPlan = z.infer<typeof planSchema>;
 export type Selection = z.infer<typeof selectionSchema>;
-export const emptyPlan = (): EventPlan => ({ version: 1, event: { type: "", date: "", location: "", guests: 0, budget: 0 }, selections: {}, inspirations: [], skipped: [], completedSteps: [] });
+export const emptyPlan = (): EventPlan => ({ version: 1, event: { type: "", date: "", location: "", guests: 0, budget: 0 }, selections: {}, inspirations: [], skipped: [], completedSteps: [], decorationDesign: null });
 export const newSelection = (tier: Selection["tier"] = "Essential"): Selection => ({ tier, extras: [], choices: {}, notes: "" });
 export const money = (value: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(value);
 const numberChoice = (value: string | undefined, fallback: number, max = 100000) => value && Number.isFinite(Number(value)) ? Math.min(max, Math.max(0, Number(value))) : fallback;
@@ -100,9 +126,23 @@ export function serviceEstimate(service: PlanningService, selection: Selection, 
 export function estimatePlan(plan: EventPlan) {
   const lines = planningServices.flatMap(service => plan.selections[service.id] ? [serviceEstimate(service, plan.selections[service.id], plan)] : []);
   const subtotal = lines.reduce((sum, line) => sum + (line.cost || 0), 0);
-  const unpriced = lines.filter(line => line.cost === null).length;
+  // A catalogue reference is independent of pricing tiers and remains unpriced.
+  const unpriced = lines.filter(line => line.cost === null).length + (plan.decorationDesign ? 1 : 0);
   const warnings = lines.flatMap(line => line.warnings);
-  return { lines, subtotal, unpriced, warnings, remaining: plan.event.budget - subtotal, complete: lines.length > 0 && unpriced === 0 && warnings.length === 0 };
+  const selectedServiceCount = new Set([...lines.map(line => line.id), ...(plan.decorationDesign ? ["stage-decoration"] : [])]).size;
+  return { lines, subtotal, unpriced, warnings, selectedServiceCount, remaining: plan.event.budget - subtotal, complete: lines.length > 0 && unpriced === 0 && warnings.length === 0 };
+}
+
+export function decorationProposalLines(selection: DecorationDesignSelection | null | undefined) {
+  if (!selection) return [];
+  return [
+    `Decoration design #${selection.number} — ${selection.name}`,
+    `Category: ${decorationCategoryTitle(selection.category)}`,
+    "Reference design / sample concept from the original catalogue.",
+    "Request a Personalized Quote. No catalogue price or association with a package tier is confirmed.",
+    ...decorationPreferenceFields.flatMap(field => selection.preferences[field.key] ? [`  ${field.label}: ${selection.preferences[field.key]}`] : []),
+    ...(selection.requirements ? [`  Additional decoration requirements: ${selection.requirements}`] : []), "",
+  ];
 }
 
 export function recommendations(plan: EventPlan) {
@@ -137,5 +177,5 @@ export function proposalText(plan: EventPlan) {
   return ["NYRA EVENT MANAGEMENT CENTER", "Personal event planning proposal — indicative estimate", "", `Event: ${plan.event.type || "To be decided"}`, `Date: ${plan.event.date || "Still deciding"}`, `Location: ${plan.event.location || "Still deciding"}`, `Guests: ${plan.event.guests || "To be confirmed"}`, `Overall budget: ${plan.event.budget ? money(plan.event.budget) : "To be confirmed"}`, "", ...estimate.lines.flatMap(line => {
     const selection = plan.selections[line.id];
     return [ `${line.title} — ${line.tier}: ${line.cost === null ? "Custom quotation" : money(line.cost)}`, line.formula, ...Object.entries(selection.choices).filter(([, value]) => value).map(([key, value]) => `  ${key}: ${value}`), ...(line.extras.length ? [`  Additional: ${line.extras.join(", ")}`] : []), ...(selection.notes ? [`  Requirements: ${selection.notes}`] : []), ...line.warnings.map(warning => `  Pending: ${warning}`), "" ];
-  }), `Priced subtotal: ${money(estimate.subtotal)}`, ...(estimate.unpriced ? [`${estimate.unpriced} bespoke service(s) excluded; quotation required.`] : []), ...(plan.inspirations.length ? [`Saved inspiration: ${plan.inspirations.join(", ")}`] : []), "Prices are demonstration estimates, subject to final confirmation. Taxes, travel, vendor availability and services not selected are excluded. This does not reserve a date or confirm a booking."].join("\n");
+  }), ...decorationProposalLines(plan.decorationDesign), `Priced subtotal: ${money(estimate.subtotal)}`, ...(estimate.unpriced ? [`${estimate.unpriced} unpriced selection(s) excluded; quotation required.`] : []), ...(plan.inspirations.length ? [`Saved inspiration: ${plan.inspirations.join(", ")}`] : []), "Prices are demonstration estimates, subject to final confirmation. Taxes, travel, vendor availability and services not selected are excluded. This does not reserve a date or confirm a booking."].join("\n");
 }

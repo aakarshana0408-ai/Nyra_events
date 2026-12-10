@@ -1,11 +1,12 @@
 "use client";
-import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { cateringChoices, decorationThemes, estimateNotice, estimateRules, tierNames, type PlanningService, type PlanningPackage, type Tier } from "@/content/planning";
 import { money, newSelection, serviceEstimate, type Selection } from "@/lib/plan";
 import { usePlan } from "./PlanProvider";
 import { CheckChoice, InputField, SelectField } from "./Controls";
 import { findEventCategory, findOccasion } from "@/content/event-categories";
+import { CateringMenuLink } from "@/components/CateringMenuLink";
+import { DecorationCatalogue } from "./DecorationCatalogue";
 
 function packageScope(serviceId: string, pkg: PlanningPackage, selection: Selection, guests: number): [string, string][] {
   if (pkg.tier === "Bespoke") return [["Scope", "Tailored coverage, quantities and finishes, confirmed in your quotation."]];
@@ -43,8 +44,8 @@ export function PackageCollection({ service, compact = false, occasion = "" }: {
     requestAnimationFrame(() => editor.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
   }
   return <section className={`package-collection ${compact ? "compact-packages" : ""}`} aria-label={`${service.title} packages`}>
+    {service.id === "stage-decoration" && <><DecorationCatalogue /><header className="decoration-package-heading"><p className="eyebrow">Existing planning packages</p><h2>Consider your service scope.</h2><p>These illustrative package allowances remain available for planning. Catalogue designs are quoted individually; selecting a design does not select a package or confirm its price, dimensions or materials.</p></header></>}
     <p className="estimate-notice">{estimateNotice}</p>
-    {service.id === "stage-decoration" && <DecorationCatalogue selection={selection} onTheme={id => select(service.id, { ...selection, choices: { ...selection.choices, theme: id } })} />}
     <div className="package-grid">{service.packages.map(pkg => {
       const preview = serviceEstimate(service, { ...selection, tier: pkg.tier }, plan);
       const multiplier = service.id === "stage-decoration" ? theme.factor : 1;
@@ -83,6 +84,7 @@ export function CustomizationControls({ service, selection, onChange }: { servic
     <div className="customization-grid">
       {(service.unit === "plate" || service.unit === "gift") && <InputField label="Estimated guest count" type="number" value={plan.event.guests || ""} onChange={value => update(previous => ({ ...previous, event: { ...previous.event, guests: Math.min(100000, Math.max(0, Math.floor(Number(value) || 0))) } }))} hint="Shared across your event plan." />}
       {service.id === "food-catering" && <>
+        <div className="catering-menu-browse"><CateringMenuLink showBook>Browse Our Menu</CateringMenuLink></div>
         {sf("Dietary preference", "diet", cateringChoices.diet, "vegetarian")}{sf("Cuisine", "cuisine", cateringChoices.cuisine, "south-indian")}{sf("Serving style", "serving", cateringChoices.serving, "buffet")}
         <fieldset className="plan-fieldset"><legend>Meal services</legend>{["breakfast", "lunch", "dinner"].map(meal => <CheckChoice key={meal} checked={(c.meals ?? "lunch").split(",").includes(meal)} onChange={() => { const meals = (c.meals ?? "lunch").split(",").filter(Boolean); set("meals", meals.includes(meal) ? meals.filter(value => value !== meal).join(",") : [...meals, meal].join(",")); }}>{meal[0].toUpperCase() + meal.slice(1)}</CheckChoice>)}</fieldset>
         <p className="plan-help">Each meal uses the displayed per-plate allowance. Dietary, cuisine and serving-style multipliers apply to the package rate; extras are added per plate. Custom dish requests are quoted separately.</p>
@@ -118,10 +120,4 @@ export function CustomizationControls({ service, selection, onChange }: { servic
     <div className="field"><label htmlFor={`notes-${service.id}`}>Custom requirements for {service.title}</label><textarea id={`notes-${service.id}`} value={selection.notes} maxLength={1500} onChange={event => onChange({ ...selection, notes: event.target.value })} placeholder="Tell us what you would change or add. Custom scope is quoted separately." /></div>
     <p className="calculation-note">{estimate.formula}</p>{estimate.warnings.map(warning => <p className="plan-warning" key={warning}>{warning}</p>)}<p className="plan-help">Selections save automatically to your event plan. Written requests do not change this estimate until Nyra confirms a tailored quote.</p>
   </>;
-}
-
-export function DecorationCatalogue({ selection, onTheme }: { selection: Selection; onTheme: (id: string) => void }) {
-  const { plan, saveInspiration, ready } = usePlan();
-  const theme = decorationThemes.find(theme => theme.id === selection.choices.theme) || decorationThemes[0];
-  return <section className="decoration-catalogue"><div className="section-heading"><div><p className="eyebrow">A mood to make your own</p><h2>Choose your setting.</h2></div><p>Concept inspiration. Each direction has its own tier estimates below.</p></div><div className="theme-grid">{decorationThemes.map(item => <article key={item.id} className={theme.id === item.id ? "theme-selected" : ""}><button type="button" onClick={() => onTheme(item.id)} aria-pressed={theme.id === item.id} aria-label={item.title} className="theme-button"><span className="theme-image"><Image src={item.image} alt={`${item.title} concept inspiration`} fill sizes="(max-width: 600px) 50vw, 25vw" /></span><span>{item.title}</span></button><button aria-label={`${plan.inspirations.includes(item.id) ? "Saved to mood board" : "Save inspiration"}: ${item.title}`} className="save-inspiration" type="button" disabled={!ready} aria-pressed={plan.inspirations.includes(item.id)} onClick={() => saveInspiration(item.id)}>{plan.inspirations.includes(item.id) ? "Saved to mood board" : "Save inspiration"}<span className="sr-only">: {item.title}</span></button></article>)}</div><div className="theme-current"><div><p className="eyebrow">{theme.title} · Concept inspiration</p><h3>{theme.note}</h3><p>Theme estimate factor: ×{theme.factor}. Package images and starting prices update with your theme.</p></div><div className="theme-gallery">{theme.gallery.map((src, i) => <div key={src}><Image src={src} alt={`${theme.title} reference ${i + 1}`} fill sizes="(max-width: 760px) 50vw, 25vw" /></div>)}</div></div></section>;
 }

@@ -1,13 +1,14 @@
 import { test, expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { planningServices } from "../../src/content/planning";
+import { decorationCatalogue } from "../../src/content/decoration";
 
 test("all service routes show four editorial tiers, and category navigation works", async ({ page }, testInfo) => {
   test.setTimeout(150000);
   for (const service of planningServices) {
     const response = await page.goto(`/services/${service.id}`);
     expect(response?.status()).toBe(200);
-    await expect(page.locator("h1")).toContainText(service.title);
+    await expect(page.locator("h1")).toContainText(service.id === "stage-decoration" ? decorationCatalogue.title : service.title);
     await expect(page.locator(".package-brochure")).toHaveCount(4);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), service.id).toBe(true);
     await expect(page.locator(".package-brochure img")).toHaveCount(0);
@@ -56,20 +57,18 @@ test("catering cost updates exactly, persists, reaches enquiry and can be remove
   await expect(page.locator(".sticky-plan h2")).toContainText("0");
 });
 
-test("decoration themes, galleries, customisations and mood board are saved", async ({ page }, testInfo) => {
+test("legacy decoration package calculations remain independent of catalogue references", async ({ page }) => {
   await page.goto("/services/stage-decoration");
-  await page.getByRole("button", { name: "Pastel garden", exact: true }).click();
-  await expect(page.locator(".theme-gallery img")).toHaveCount(2);
-  await page.getByRole("button", { name: "Save inspiration: Pastel garden", exact: true }).click();
   await page.getByRole("button", { name: "Select Package: Signature for Stage and Event Decoration", exact: true }).click();
-  await page.locator(".package-editor").getByLabel("Colour palette", { exact: true }).fill("Ivory and sage");
-  await expect(page.locator(".package-editor .editor-estimate")).toContainText("66,000");
+  const editor = page.locator(".package-editor");
+  await editor.getByLabel("Decoration theme", { exact: true }).selectOption("pastel");
+  await editor.getByLabel("Colour palette", { exact: true }).fill("Ivory and sage");
+  await expect(editor.locator(".editor-estimate")).toContainText("66,000");
   await page.goto("/my-event");
-  await expect(page.locator(".mood-board")).toContainText("Pastel garden");
   await expect(page.locator(".review-lines")).toContainText("Ivory and sage");
-  await page.screenshot({ path: `test-results/dashboard-${testInfo.project.name}.png`, fullPage: true });
+  await expect(page.locator("#saved-decoration-design")).toHaveCount(0);
   await page.reload();
-  await expect(page.locator(".mood-board")).toContainText("Pastel garden");
+  await expect(page.locator(".review-total")).toContainText("66,000");
 });
 
 test("venue filtering and sample selection are honest and budgeted", async ({ page }) => {

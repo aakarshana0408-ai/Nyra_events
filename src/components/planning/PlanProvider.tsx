@@ -39,7 +39,7 @@ export function PlanProvider({ children }: { children: ReactNode }) {
     return parsed.success ? parsed.data : previous;
   });
   const select = (id: string, selection: Selection) => update(previous => ({ ...previous, selections: { ...previous.selections, [id]: selection }, skipped: previous.skipped.filter(value => value !== id) }));
-  const remove = (id: string, skip = false) => update(previous => { const selections = { ...previous.selections }; delete selections[id]; return { ...previous, selections, skipped: skip ? [...new Set([...previous.skipped, id])] : previous.skipped.filter(value => value !== id) }; });
+  const remove = (id: string, skip = false) => update(previous => { const selections = { ...previous.selections }; delete selections[id]; return { ...previous, selections, decorationDesign: id === "stage-decoration" && skip ? null : previous.decorationDesign, skipped: skip ? [...new Set([...previous.skipped, id])] : previous.skipped.filter(value => value !== id) }; });
   const saveInspiration = (id: string) => update(previous => ({ ...previous, inspirations: previous.inspirations.includes(id) ? previous.inspirations.filter(value => value !== id) : [...previous.inspirations, id].slice(-20) }));
   return <PlanContext.Provider value={{ plan, ready, storageError, update, select, remove, saveInspiration, reset: () => setPlan(emptyPlan()) }}>{children}</PlanContext.Provider>;
 }

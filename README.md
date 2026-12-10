@@ -89,6 +89,24 @@ npm start
 
 ## Edit content and photographs
 
+### Stage Decoration & Design Catalogue
+
+`/services/stage-decoration` now uses the supplied four-page PDF as its source. Edit **`src/content/decoration.ts`** for the ten numbered designs, exact descriptions, categories, image dimensions, PDF paths and style guide. The original embedded images are extracted into **`public/images/decoration/design-01.webp`** through **`design-10.webp`**, with no cropping, enlargement, generated replacements or page screenshots. These already optimized WebP files are served directly to avoid another lossy encoding pass, and off-screen cards load lazily. Some original images contain printed watermarks or interface labels; these are retained. All are labelled reference designs, not Nyra's completed events.
+
+The original PDF is copied unchanged to **`public/catalogues/Nyra-Stage-Decoration-Catalogue.pdf`** and served directly by Next.js/Vercel. Both download links use its real filename; View PDF opens a secure new tab. Its SHA-256 is recorded in the content configuration and checked in tests. To reproduce the assets, install PyMuPDF and Pillow in your development environment and run `python scripts/extract-decoration-catalogue.py "path/to/the/original.pdf"`. The script verifies the approved PDF checksum before using the recorded image mapping. A revised PDF needs its mapping and content reviewed first.
+
+Design selections are stored separately from package tiers in the existing browser draft as `decorationDesign`, including canonical number, name, category, local image, six customization preferences and additional requirements. Old version-1 drafts remain valid. Choosing a reference design never selects a pricing tier, assigns a price or changes the priced subtotal. It remains visibly pending a personalised quote, including when an independent decoration package is selected. The dashboard, enquiry attachment, WhatsApp message and proposal include the reference and preferences. Removing a design preserves package selections; skipping the decoration category clears its reference and package. Existing package prices and calculation factors are retained.
+
+Styles are scoped in **`src/app/decoration.css`**. Preview with `npm run dev`, then open `http://localhost:3000/services/stage-decoration`. Browser checks cover all ten previews, zoom/close/focus behaviour, category numbering, desktop/tablet/mobile layouts, the original PDF download, saved customization, dashboard and enquiry handoff. The source-content audit compares descriptions, image dimensions and extracted imagery against the original PDF.
+
+### Interactive catering menu catalogue
+
+The catering service page includes **Explore Our Menu** between its introduction and package cards. The homepage catering card also links to the catalogue, and **Browse Our Menu** is available in the builder's catering step and above the dietary preferences once a package is selected. All catalogue links open a secure new tab, leaving the event plan and live estimate in the original tab.
+
+Edit **`src/content/catering.ts`** to change the catalogue URL, section copy or cover path. The authentic cover is an optimized local copy of the official catalogue's first page, stored at **`public/images/catering-catalogue-cover.webp`**; replace it when the original cover changes. Attribution and source are recorded in `public/images/CREDITS.md`. Styling is scoped in `src/app/catering-menu.css`. No iframe, menu duplication, new package imagery or changes to pricing calculations are involved.
+
+Preview with `npm run dev`, then visit `http://localhost:3000/services/food-catering`, the homepage service directory and `/curate-your-event` → **Catering preferences**.
+
 ### Design Your Event
 
 The homepage feature follows the services section and links to **`/design-your-event`**. The footer also links to the lookbook. Its three image-led concept cards switch the selected photograph, description, named colour palette, décor/lighting/table-setting notes and enquiry link. Every concept photograph is labelled **Concept inspiration**.

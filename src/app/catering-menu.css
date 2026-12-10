@@ -1,0 +1,29 @@
+.menu-catalogue-link { display:inline-flex; align-items:center; gap:10px; min-height:44px; max-width:100%; }
+.menu-catalogue-link > svg { flex-shrink:0; }
+.menu-catalogue-link > span:not(.sr-only) { min-width:0; }
+.catering-menu-feature { display:grid; grid-template-columns:minmax(260px,.85fr) minmax(0,1.15fr); align-items:center; gap:64px; padding:52px 64px; border:1px solid var(--line); background:var(--ivory); margin-bottom:55px; }
+.catering-menu-preview { display:flex; flex-direction:column; align-items:center; margin:0; padding:20px; background:var(--paper); border:1px solid var(--line); }
+.catering-menu-preview img { display:block; width:100%; max-width:264px; height:auto; object-fit:contain; box-shadow:0 8px 20px #30201910; }
+.catering-menu-preview figcaption { font-size:.8125rem; color:var(--muted); margin-top:17px; text-align:center; }
+.catering-menu-copy .eyebrow { display:flex; align-items:center; gap:12px; font-size:.8125rem; letter-spacing:.12em; }
+.catering-menu-copy .eyebrow svg { flex-shrink:0; color:var(--gold); }
+.catering-menu-copy h2 { color:var(--wine); margin-bottom:24px; }
+.catering-menu-description { color:var(--muted); max-width:440px; margin-bottom:28px; line-height:1.85; }
+.catering-menu-support { margin:16px 0 0; color:var(--muted); font-size:.875rem; }
+.directory-entry > .directory-card { display:block; }
+.directory-menu-link { margin-top:10px; font-size:.8125rem; gap:6px; }
+.directory-menu-link > svg { width:14px; height:14px; }
+.catering-menu-browse { margin:0 0 25px; }
+.customization-grid > .catering-menu-browse { grid-column:1/-1; margin:0; }
+@media (max-width:1000px) {
+  .catering-menu-feature { padding:34px; gap:36px; grid-template-columns:minmax(210px,.8fr) minmax(0,1.2fr); }
+}
+@media (max-width:700px) {
+  .catering-menu-feature { grid-template-columns:minmax(0,1fr); padding:25px; gap:30px; margin-bottom:38px; }
+  .catering-menu-preview { padding:24px 20px 18px; }
+  .catering-menu-preview img { max-width:210px; }
+  .catering-menu-copy .eyebrow { font-size:.75rem; letter-spacing:.1em; gap:9px; }
+  .catering-menu-copy h2 { font-size:2.8rem; margin-bottom:19px; }
+  .catering-menu-copy .button { padding-inline:18px; }
+  .directory-menu-link { font-size:.75rem; }
+}

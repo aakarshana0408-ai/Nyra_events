@@ -11,6 +11,8 @@ import "./globals.css";
 import "./lookbook.css";
 import "./planning.css";
 import "./business.css";
+import "./catering-menu.css";
+import "./decoration.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),

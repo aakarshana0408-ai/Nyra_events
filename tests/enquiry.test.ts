@@ -4,7 +4,8 @@ import { randomUUID } from "node:crypto";
 import { NextRequest } from "next/server";
 import { POST } from "../src/app/api/enquiry/route";
 import { eventStyles } from "../src/content/event-styles";
-import { emptyPlan, newSelection } from "../src/lib/plan";
+import { emptyPlan, newSelection, newDecorationDesignSelection } from "../src/lib/plan";
+import { decorationDesigns } from "../src/content/decoration";
 
 const originalFetch = global.fetch;
 const saved = { key: process.env.RESEND_API_KEY, from: process.env.ENQUIRY_FROM, to: process.env.ENQUIRY_TO, url: process.env.SITE_URL, redisUrl: process.env.UPSTASH_REDIS_REST_URL, redisToken: process.env.UPSTASH_REDIS_REST_TOKEN };
@@ -151,4 +152,22 @@ test("accepts the actual browser Host when Next normalises a local preview URL",
   assert.equal((await POST(req)).status, 503);
   const foreign = new NextRequest("http://localhost:3001/api/enquiry", { method: "POST", headers: { "Content-Type": "application/json", Host: "127.0.0.1:3001", Origin: "https://attacker.example" }, body: JSON.stringify(payload()) });
   assert.equal((await POST(foreign)).status, 403);
+});
+
+test("a decoration-only plan delivers the canonical design and preferences without an invented price", async () => {
+  configureEmail();
+  const plan = emptyPlan();
+  plan.decorationDesign = newDecorationDesignSelection(decorationDesigns[9]);
+  plan.decorationDesign.preferences.colourScheme = "Ivory and gold";
+  plan.decorationDesign.requirements = "Leave room for an accessible entrance.";
+  let emailText = "";
+  global.fetch = (async (_url, init) => { emailText = JSON.parse(init?.body as string).text; return Response.json({ id: "accepted-decoration-reference" }); }) as typeof fetch;
+  assert.equal((await POST(request(payload({ purpose: "quotation", eventPlan: plan })))).status, 200);
+  assert.match(emailText, /Decoration design #10/);
+  assert.ok(emailText.includes(decorationDesigns[9].name));
+  assert.match(emailText, /Ivory and gold/);
+  assert.match(emailText, /accessible entrance/);
+  assert.match(emailText, /No catalogue price or association with a package tier is confirmed/);
+  const invalid = { ...plan, decorationDesign: { ...plan.decorationDesign, name: "Tampered design" } };
+  assert.equal((await POST(request(payload({ eventPlan: invalid })))).status, 400);
 });
